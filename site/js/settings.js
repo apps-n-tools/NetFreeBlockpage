@@ -132,3 +132,13 @@ export async function decodeSettings(payload) {
 export function netfreeSettingValue(blockPageUrl) {
   return `external-url?url=${encodeURIComponent(blockPageUrl)}`;
 }
+
+// imgbb shows an image page at ibb.co/<id>; the image itself is on i.ibb.co.
+export function isImgbbPageLink(value) {
+  try {
+    const host = new URL(value).hostname.toLowerCase();
+    return host === 'ibb.co' || host === 'imgbb.com' || host.endsWith('.imgbb.com');
+  } catch {
+    return false;
+  }
+}

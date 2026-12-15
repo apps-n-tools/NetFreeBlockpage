@@ -7,7 +7,8 @@ import {
   encodeWire,
   encodeSettings,
   decodeSettings,
-  netfreeSettingValue
+  netfreeSettingValue,
+  isImgbbPageLink
 } from '../site/js/settings.js';
 import { PRESETS, DEFAULT_TEXT } from '../site/js/presets.js';
 
@@ -129,4 +130,12 @@ test('netfreeSettingValue builds the external-url value NetFree expects', () => 
   assert.equal(value, 'external-url?url=https%3A%2F%2Fw.example.workers.dev%2Fb%3Fd%3Dab_-');
   // NetFree's wrapper reads it back with URLSearchParams.get('url').
   assert.equal(new URLSearchParams(value.split('?')[1]).get('url'), url);
+});
+
+test('isImgbbPageLink spots imgbb page links but not direct image links', () => {
+  assert.equal(isImgbbPageLink('https://ibb.co/abc123'), true);
+  assert.equal(isImgbbPageLink('https://imgbb.com/'), true);
+  assert.equal(isImgbbPageLink('https://i.ibb.co/abc123/logo.png'), false);
+  assert.equal(isImgbbPageLink('https://example.com/logo.png'), false);
+  assert.equal(isImgbbPageLink('not a url'), false);
 });

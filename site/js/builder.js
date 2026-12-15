@@ -1,5 +1,5 @@
 import { PRESETS, STYLE_IDS, DEFAULT_STYLE, DEFAULT_TEXT } from './presets.js';
-import { sanitize, encodeSettings, netfreeSettingValue, LIMITS } from './settings.js';
+import { sanitize, encodeSettings, netfreeSettingValue, isImgbbPageLink, LIMITS } from './settings.js';
 import { LANGS, pickLang, t, applyStrings } from './i18n.js';
 import { BLOCKPAGE_URL, BLOCKPAGE_HOST } from './config.js';
 
@@ -92,7 +92,7 @@ function showErrors(raw, settings) {
   setError('title', raw.t && raw.t.length > LIMITS.title ? 'errTitle' : null);
   setError('msg', raw.m && raw.m.length > LIMITS.msg ? 'errMsg' : null);
   setError('contact', raw.k.length > LIMITS.contact ? 'errContact' : null);
-  setError('logo', raw.l && !settings.logo ? 'errLogo' : null);
+  setError('logo', raw.l && !settings.logo ? 'errLogo' : isImgbbPageLink(raw.l) ? 'errLogoPage' : null);
   setError('css', raw.x.length > LIMITS.css ? 'errCss' : null);
 }
 
