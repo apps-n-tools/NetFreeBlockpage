@@ -116,21 +116,49 @@ export function encodeSettings(settings) {
   return encodeWire(toWire(settings));
 }
 
-// Never throws: any problem yields the default settings.
-export async function decodeSettings(payload) {
-  if (typeof payload !== 'string' || !payload) return sanitize({});
+// Returns the settings, or null if the payload is not a valid current-format link.
+export async function tryDecodeSettings(payload) {
+  if (typeof payload !== 'string' || !payload) return null;
   try {
     const bytes = await transform(base64UrlToBytes(payload), new DecompressionStream('deflate-raw'));
     const raw = JSON.parse(new TextDecoder().decode(bytes));
-    return sanitize(raw && raw.v === FORMAT_VERSION ? raw : {});
+    return raw && raw.v === FORMAT_VERSION ? sanitize(raw) : null;
   } catch {
-    return sanitize({});
+    return null;
   }
+}
+
+// Never throws: any problem yields the default settings.
+export async function decodeSettings(payload) {
+  return (await tryDecodeSettings(payload)) ?? sanitize({});
 }
 
 // The value users paste into NetFree's custom block page setting.
 export function netfreeSettingValue(blockPageUrl) {
   return `external-url?url=${encodeURIComponent(blockPageUrl)}`;
+}
+
+// Finds the d= payload in anything a user might paste: the NetFree value
+// (external-url?url=...), NetFree's full wrapper address, or the block page link.
+export function extractPayload(input) {
+  if (typeof input !== 'string') return null;
+  let text = input.trim();
+  const wrapped = text.match(/external-url\?url=([^#\s]+)/);
+  if (wrapped) {
+    try {
+      text = decodeURIComponent(wrapped[1]);
+    } catch {
+      return null;
+    }
+  }
+  let url;
+  try {
+    url = new URL(text);
+  } catch {
+    return null;
+  }
+  const d = url.searchParams.get('d');
+  return d && /^[A-Za-z0-9_-]+$/.test(d) ? d : null;
 }
 
 // imgbb shows an image page at ibb.co/<id>; the image itself is on i.ibb.co.

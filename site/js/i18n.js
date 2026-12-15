@@ -6,6 +6,11 @@ export const LANGS = {
 export const STRINGS = {
   he: {
     pageTitle: 'דף חסימה מותאם אישית לנטפרי',
+    importHeading: 'עריכת דף קיים',
+    importHelp: 'הדביקו את הערך מהגדרות נטפרי או את קישור דף החסימה, וההגדרות ייטענו לטופס.',
+    importButton: 'טעינה',
+    importOk: 'ההגדרות נטענו. ערכו ושמרו את הערך החדש בנטפרי.',
+    importError: 'לא נמצאו הגדרות בטקסט הזה. יש להדביק את הערך מנטפרי או את קישור דף החסימה.',
     intro: 'בחרו סגנון, התאימו את התוכן, והגדירו את הקישור כדף החסימה שלכם בנטפרי.',
     language: 'שפה',
     styleHeading: 'סגנון',
@@ -54,6 +59,11 @@ export const STRINGS = {
   },
   en: {
     pageTitle: 'NetFree Custom Block Page',
+    importHeading: 'Edit an existing page',
+    importHelp: 'Paste the value from your NetFree settings or the block page link to load its settings into the form.',
+    importButton: 'Load',
+    importOk: 'Settings loaded. Edit them, then save the new value in NetFree.',
+    importError: 'No settings found in this text. Paste the value from NetFree or the block page link.',
     intro: 'Pick a style, customize the content, and set the link as your NetFree block page.',
     language: 'Language',
     styleHeading: 'Style',

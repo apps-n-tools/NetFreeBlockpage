@@ -1,5 +1,13 @@
 import { PRESETS, STYLE_IDS, DEFAULT_STYLE, DEFAULT_TEXT } from './presets.js';
-import { sanitize, encodeSettings, netfreeSettingValue, isImgbbPageLink, LIMITS } from './settings.js';
+import {
+  sanitize,
+  encodeSettings,
+  netfreeSettingValue,
+  isImgbbPageLink,
+  extractPayload,
+  tryDecodeSettings,
+  LIMITS
+} from './settings.js';
 import { LANGS, pickLang, t, applyStrings } from './i18n.js';
 import { BLOCKPAGE_URL, BLOCKPAGE_HOST } from './config.js';
 
@@ -150,6 +158,47 @@ async function copyFrom(button) {
   }, 2000);
 }
 
+// Fills the form from existing settings (output of sanitize()).
+function loadSettings(s) {
+  state.style = s.style;
+  for (const input of form.elements.style) input.checked = input.value === s.style;
+  form.elements.dir.value = s.dir;
+  updatePlaceholders();
+
+  // Empty fields mean "use the default text", so defaults load as empty.
+  $('title').value = s.title === DEFAULT_TEXT[s.dir].title ? '' : s.title;
+  $('msg').value = s.msg === DEFAULT_TEXT[s.dir].msg ? '' : s.msg;
+  $('contact').value = s.contact;
+  $('logo').value = s.logo;
+  $('css').value = s.css;
+  if (s.css) $('css').closest('details').open = true;
+
+  setColorInputs(s.colors);
+  const preset = PRESETS[s.style].colors;
+  state.colorsTouched = ['bg', 'fg', 'ac'].some((k) => s.colors[k] !== preset[k]);
+  scheduleUpdate(0);
+}
+
+function setImportStatus(key, isError) {
+  const el = $('import-status');
+  el.dataset.i18n = key;
+  el.textContent = t(state.lang, key);
+  el.className = isError ? 'error' : 'help';
+  el.hidden = false;
+}
+
+async function importFromBox() {
+  const text = $('import-text').value;
+  if (!text.trim()) return;
+  const settings = await tryDecodeSettings(extractPayload(text));
+  if (!settings) {
+    setImportStatus('importError', true);
+    return;
+  }
+  loadSettings(settings);
+  setImportStatus('importOk', false);
+}
+
 function fitPreview() {
   const frame = $('preview-frame');
   const scale = () => frame.style.setProperty('--preview-scale', String(frame.clientWidth / 1280));
@@ -188,6 +237,15 @@ function init() {
     button.addEventListener('click', () => copyFrom(button));
   }
   for (const id of ['value', 'host']) $(id).addEventListener('focus', (e) => e.target.select());
+
+  $('import-button').addEventListener('click', importFromBox);
+  $('import-text').addEventListener('paste', () => setTimeout(importFromBox, 0));
+  $('import-text').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      importFromBox();
+    }
+  });
 
   setLang(state.lang);
 }

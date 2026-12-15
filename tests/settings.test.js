@@ -8,7 +8,9 @@ import {
   encodeSettings,
   decodeSettings,
   netfreeSettingValue,
-  isImgbbPageLink
+  isImgbbPageLink,
+  extractPayload,
+  tryDecodeSettings
 } from '../site/js/settings.js';
 import { PRESETS, DEFAULT_TEXT } from '../site/js/presets.js';
 
@@ -138,4 +140,32 @@ test('isImgbbPageLink spots imgbb page links but not direct image links', () => 
   assert.equal(isImgbbPageLink('https://i.ibb.co/abc123/logo.png'), false);
   assert.equal(isImgbbPageLink('https://example.com/logo.png'), false);
   assert.equal(isImgbbPageLink('not a url'), false);
+});
+
+test('extractPayload finds d= in everything a user might paste', () => {
+  const link = 'https://w.example.workers.dev/b?d=Ab_-9';
+  const value = netfreeSettingValue(link);
+  for (const input of [
+    link,
+    value,
+    `  ${value}\n`,
+    `https://netfree.link/block/${value}`,
+    `https://netfree.link/block/${value}#%7B%22block%22:%22deny%22%7D`,
+    'external-url?url=https://w.example.workers.dev/b?d=Ab_-9' // not encoded
+  ]) {
+    assert.equal(extractPayload(input), 'Ab_-9', input);
+  }
+});
+
+test('extractPayload rejects text without a payload', () => {
+  for (const input of ['', 'hello', 'https://example.com/', 'https://x.dev/b?d=bad!chars', 'external-url?url=%E0%A4%A', null]) {
+    assert.equal(extractPayload(input), null, String(input));
+  }
+});
+
+test('tryDecodeSettings returns null for bad payloads and settings for good ones', async () => {
+  assert.equal(await tryDecodeSettings('AAAA'), null);
+  assert.equal(await tryDecodeSettings(await encodeWire({ v: 2 })), null);
+  const s = sanitize({ s: 'card', t: 'x' });
+  assert.deepEqual(await tryDecodeSettings(await encodeSettings(s)), s);
 });

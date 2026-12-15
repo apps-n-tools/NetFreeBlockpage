@@ -28,6 +28,16 @@
 
     <main class="layout">
       <form id="form" class="panel" novalidate>
+        <details id="import" class="import">
+          <summary data-i18n="importHeading"></summary>
+          <p class="help" data-i18n="importHelp"></p>
+          <div class="copy-row">
+            <input id="import-text" type="text" dir="ltr" autocomplete="off" placeholder="external-url?url=https%3A%2F%2F…" />
+            <button id="import-button" type="button" class="btn"><span data-i18n="importButton"></span></button>
+          </div>
+          <p id="import-status" class="help" role="status" hidden></p>
+        </details>
+
         <fieldset>
           <legend data-i18n="styleHeading"></legend>
           <div id="styles" class="styles"></div>
