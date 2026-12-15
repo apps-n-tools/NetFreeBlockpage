@@ -5,11 +5,12 @@ const LOCAL_WORKER = 'http://localhost:8787';
 
 const isLocal = ['localhost', '127.0.0.1'].includes(location.hostname);
 
-// Google Analytics 4 measurement ID (G-XXXXXXXXXX). Empty = analytics off.
-// Never sent from localhost. The block page Worker uses the same ID
-// (GA_MEASUREMENT_ID in wrangler.jsonc + GA_API_SECRET as a Worker secret).
-const GA_ID = '';
-export const GA_MEASUREMENT_ID = isLocal ? '' : GA_ID;
+// Google Tag Manager container for the builder. Empty = analytics off.
+// Never loaded from localhost. The container's GA4 tag (G-NJDDW06HRX) is
+// also used by the block page Worker (GA_MEASUREMENT_ID in wrangler.jsonc
+// + GA_API_SECRET as a Worker secret).
+const GTM_CONTAINER = 'GTM-PQ8XQXQS';
+export const GTM_ID = isLocal ? '' : GTM_CONTAINER;
 
 export const BLOCKPAGE_ORIGIN = isLocal ? LOCAL_WORKER : PRODUCTION_WORKER;
 export const BLOCKPAGE_URL = `${BLOCKPAGE_ORIGIN}/b`;

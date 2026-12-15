@@ -307,6 +307,48 @@ details textarea {
   font-family: ui-monospace, Consolas, monospace;
   font-size: 0.85rem;
 }
+/* The line itself is LTR; align it with the surrounding text in Hebrew. */
+:root[dir='rtl'] .css-vars {
+  text-align: right;
+}
+.css-vars code {
+  margin-inline-end: 0.5rem;
+  font-family: ui-monospace, Consolas, monospace;
+  color: var(--brand);
+}
+.css-targets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.5rem;
+}
+.css-target {
+  display: inline-flex;
+  gap: 0.4rem;
+  align-items: baseline;
+  padding: 0.3rem 0.65rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.css-target:hover {
+  border-color: var(--brand);
+}
+.css-target code {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 0.8rem;
+  color: var(--brand);
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+.css-target.exists {
+  border-color: var(--brand);
+  background: color-mix(in srgb, var(--brand) 8%, #ffffff);
+}
 
 /* ---------- output ---------- */
 .preview-frame {

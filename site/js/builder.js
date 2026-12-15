@@ -11,6 +11,7 @@ import {
 import { LANGS, pickLang, t, applyStrings } from './i18n.js';
 import { BLOCKPAGE_URL, BLOCKPAGE_HOST } from './config.js';
 import { initAnalytics, track } from './analytics.js';
+import { CSS_TARGETS, findRule, appendRule } from './css-helper.js';
 
 const $ = (id) => document.getElementById(id);
 const form = $('form');
@@ -172,6 +173,7 @@ function loadSettings(s) {
   $('contact').value = s.contact;
   $('logo').value = s.logo;
   $('css').value = s.css;
+  markExistingTargets();
   if (s.css) $('css').closest('details').open = true;
 
   setColorInputs(s.colors);
@@ -201,6 +203,55 @@ async function importFromBox() {
   setImportStatus('importOk', false);
 }
 
+function renderCssTargets() {
+  const box = $('css-targets');
+  for (const { selector } of CSS_TARGETS) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'css-target';
+    button.dataset.selector = selector;
+    const code = document.createElement('code');
+    code.textContent = selector;
+    const label = document.createElement('span');
+    label.dataset.i18n = `cssTarget.${selector}`;
+    button.append(code, label);
+    box.append(button);
+  }
+}
+
+// Marks the elements that already have a rule in the CSS box.
+function markExistingTargets() {
+  const css = $('css').value;
+  for (const button of $('css-targets').children) {
+    button.classList.toggle('exists', findRule(css, button.dataset.selector) !== null);
+  }
+}
+
+function selectInTextarea(textarea, start, end) {
+  textarea.focus();
+  textarea.setSelectionRange(start, end);
+  // Scroll so the selection is visible (browsers don't always do it).
+  const line = textarea.value.slice(0, start).split('\n').length - 1;
+  const lineHeight = parseFloat(getComputedStyle(textarea).lineHeight) || 18;
+  textarea.scrollTop = Math.max(0, line * lineHeight - textarea.clientHeight / 3);
+}
+
+function onCssTarget(selector) {
+  const textarea = $('css');
+  const existing = findRule(textarea.value, selector);
+  if (existing) {
+    selectInTextarea(textarea, existing.start, existing.end);
+    return;
+  }
+  const { example } = CSS_TARGETS.find((target) => target.selector === selector);
+  const next = appendRule(textarea.value, selector, example);
+  textarea.value = next.css;
+  selectInTextarea(textarea, next.start, next.end);
+  markExistingTargets();
+  scheduleUpdate(0);
+  track('css_add_rule', { selector });
+}
+
 function fitPreview() {
   const frame = $('preview-frame');
   const scale = () => frame.style.setProperty('--preview-scale', String(frame.clientWidth / 1280));
@@ -211,6 +262,7 @@ function fitPreview() {
 function init() {
   initAnalytics();
   renderStyleCards();
+  renderCssTargets();
   fitPreview();
   form.elements.dir.value = LANGS[state.lang].dir;
   setColorInputs(PRESETS[state.style].colors);
@@ -249,6 +301,11 @@ function init() {
   for (const id of ['value', 'host']) $(id).addEventListener('focus', (e) => e.target.select());
 
   $('import-button').addEventListener('click', importFromBox);
+  $('css-targets').addEventListener('click', (e) => {
+    const button = e.target.closest('.css-target');
+    if (button) onCssTarget(button.dataset.selector);
+  });
+  $('css').addEventListener('input', markExistingTargets);
   $('import-text').addEventListener('paste', () => setTimeout(importFromBox, 0));
   $('import-text').addEventListener('keydown', (e) => {
     if (e.key === 'Enter') {

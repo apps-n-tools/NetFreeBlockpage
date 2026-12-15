@@ -95,9 +95,12 @@
           <button id="colors-reset" type="button" class="btn btn-link" data-i18n="colorsReset"></button>
         </fieldset>
 
-        <details>
+        <details id="css-section">
           <summary data-i18n="advancedHeading"></summary>
           <p class="help" data-i18n="cssHelp"></p>
+          <p class="help" data-i18n="cssTargetsHelp"></p>
+          <p class="help css-vars" dir="ltr"><code>var(--bg)</code> <code>var(--fg)</code> <code>var(--accent)</code></p>
+          <div id="css-targets" class="css-targets"></div>
           <textarea id="css" rows="8" dir="ltr" spellcheck="false" placeholder=".title { letter-spacing: 1px; }"></textarea>
           <p id="css-error" class="error" hidden></p>
         </details>

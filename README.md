@@ -54,8 +54,9 @@ publishes `site/`.
 
 Both parts report to one GA4 property. Nothing is sent until it is configured.
 
-- **Builder:** standard gtag.js. Events: `select_style`, `copy`
-  (`item`: `netfree_value` / `domain`), `load_existing` (`result`), `change_language`.
+- **Builder:** Google Tag Manager (`GTM_CONTAINER` in `site/js/config.js`); events are pushed to the dataLayer: `select_style`, `copy`
+  (`item`: `netfree_value` / `domain`), `load_existing` (`result`), `change_language`,
+  `css_add_rule` (`selector`). Add GTM triggers + GA4 event tags for the ones you want in GA.
 - **Block pages:** the page cannot run scripts, so the Worker sends a
   `blockpage_view` event through the Measurement Protocol after responding.
   Params: `source` (`netfree` / `notice`), `style`, `dir`, `has_logo`,
@@ -68,7 +69,7 @@ Setup:
 1. In GA4, create a property with a **Web** data stream and copy its
    measurement ID (`G-…`).
 2. In that data stream, open **Measurement Protocol API secrets** and create a secret.
-3. Put the measurement ID in `site/js/config.js` (`GA_ID`) and in
+3. Put the GTM container in `site/js/config.js` (`GTM_CONTAINER`) and the GA4 measurement ID in
    `wrangler.jsonc` (`GA_MEASUREMENT_ID`).
 4. `npx wrangler secret put GA_API_SECRET` (paste the secret when asked), then
    `npm run deploy:worker` and push to `main`.
