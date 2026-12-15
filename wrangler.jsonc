@@ -9,6 +9,10 @@
   "vars": {
     // Builder address: its origin may show content in the preview iframe,
     // and the Worker root and the outside-NetFree notice link to it.
-    "BUILDER_URL": "https://apps-n-tools.github.io/NetFreeBlockpage/"
+    "BUILDER_URL": "https://apps-n-tools.github.io/NetFreeBlockpage/",
+    // Google Analytics 4 measurement ID (same as in site/js/config.js).
+    // Block page views are sent only when this AND the GA_API_SECRET secret
+    // (`npx wrangler secret put GA_API_SECRET`) are set.
+    "GA_MEASUREMENT_ID": ""
   }
 }

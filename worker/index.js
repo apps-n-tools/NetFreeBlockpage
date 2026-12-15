@@ -1,8 +1,9 @@
 // Cloudflare Worker: renders NetFree custom block pages from the settings
 // stored in the link (?d=...). Stateless; no storage bindings.
 import { decodeSettings } from '../site/js/settings.js';
-import { decideDisplay } from './guard.js';
+import { decideDisplay, isNetFreeOrigin } from './guard.js';
 import { renderBlockPage, renderNotice } from './render.js';
+import { buildViewEvent, isAnalyticsEnabled, sendEvent } from './analytics.js';
 
 const CSP = [
   // 'self' rather than 'none': NetFree appends its own hosts to default-src,
@@ -49,8 +50,19 @@ function html(body, status = 200) {
   });
 }
 
+// Runs analytics after the response is sent. Without a ctx (tests) the
+// returned promise is awaited instead.
+function track(ctx, env, eventPromise) {
+  const job = eventPromise.then((body) => sendEvent(env, body)).catch(() => {});
+  if (ctx && typeof ctx.waitUntil === 'function') {
+    ctx.waitUntil(job);
+    return undefined;
+  }
+  return job;
+}
+
 export default {
-  async fetch(request, env = {}) {
+  async fetch(request, env = {}, ctx) {
     const url = new URL(request.url);
 
     if (request.method !== 'GET' && request.method !== 'HEAD') {
@@ -69,15 +81,26 @@ export default {
       return new Response('Not found', { status: 404, headers: { 'content-type': 'text/plain' } });
     }
 
+    const referer = request.headers.get('referer');
     const mode = decideDisplay({
       dest: request.headers.get('sec-fetch-dest'),
-      referer: request.headers.get('referer'),
+      referer,
       previewOrigins: previewOriginsFor(env, url)
     });
+    const analytics = isAnalyticsEnabled(env) && request.method === 'GET';
+    const common = { country: request.cf?.country, origin: url.origin };
 
-    if (mode !== 'content') return html(renderNotice(env.BUILDER_URL));
+    if (mode !== 'content') {
+      if (analytics) await track(ctx, env, buildViewEvent({ source: 'notice', settings: null, ...common }));
+      return html(renderNotice(env.BUILDER_URL));
+    }
 
-    const settings = await decodeSettings(url.searchParams.get('d'));
+    const payload = url.searchParams.get('d');
+    const settings = await decodeSettings(payload);
+    // Builder previews reload on every edit, so only NetFree views are counted.
+    if (analytics && isNetFreeOrigin(referer)) {
+      await track(ctx, env, buildViewEvent({ source: 'netfree', settings, payload, ...common }));
+    }
     return html(renderBlockPage(settings));
   }
 };

@@ -10,6 +10,7 @@ import {
 } from './settings.js';
 import { LANGS, pickLang, t, applyStrings } from './i18n.js';
 import { BLOCKPAGE_URL, BLOCKPAGE_HOST } from './config.js';
+import { initAnalytics, track } from './analytics.js';
 
 const $ = (id) => document.getElementById(id);
 const form = $('form');
@@ -191,6 +192,7 @@ async function importFromBox() {
   const text = $('import-text').value;
   if (!text.trim()) return;
   const settings = await tryDecodeSettings(extractPayload(text));
+  track('load_existing', { result: settings ? 'ok' : 'error' });
   if (!settings) {
     setImportStatus('importError', true);
     return;
@@ -207,6 +209,7 @@ function fitPreview() {
 }
 
 function init() {
+  initAnalytics();
   renderStyleCards();
   fitPreview();
   form.elements.dir.value = LANGS[state.lang].dir;
@@ -216,6 +219,7 @@ function init() {
 
   $('styles').addEventListener('change', (e) => {
     state.style = e.target.value;
+    track('select_style', { style: state.style });
     if (!state.colorsTouched) setColorInputs(PRESETS[state.style].colors);
     scheduleUpdate(0);
   });
@@ -232,9 +236,15 @@ function init() {
     if (e.target.name === 'dir') updatePlaceholders();
   });
   form.addEventListener('submit', (e) => e.preventDefault());
-  $('lang').addEventListener('change', (e) => setLang(e.target.value));
+  $('lang').addEventListener('change', (e) => {
+    setLang(e.target.value);
+    track('change_language', { language: e.target.value });
+  });
   for (const button of document.querySelectorAll('.copy')) {
-    button.addEventListener('click', () => copyFrom(button));
+    button.addEventListener('click', () => {
+      copyFrom(button);
+      track('copy', { item: button.dataset.target === 'value' ? 'netfree_value' : 'domain' });
+    });
   }
   for (const id of ['value', 'host']) $(id).addEventListener('focus', (e) => e.target.select());
 
