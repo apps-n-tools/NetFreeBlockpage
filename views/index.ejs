@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= strings.headers.pageTitle %></title>
+    <link rel="icon" type="image/x-icon" href="/images/favicon.ico" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles/main.css" />
+    <script src="script.js" defer></script>
+  </head>
+  <body style="direction: <%= lang.direction %>">
+    <header>
+      <h1 class="title"><%= strings.headers.pageTitle %></h1>
+    </header>
+    <div class="link-creator-container">
+      <form action="/api/get-url" method="get" class="block-form">
+        <section class="form-inputs">
+          <label for="block-title"
+            ><%= strings.blockForm.blockTitleLabel %></label
+          ><input
+            class="input"
+            type="text"
+            name="block-title"
+            id="block-title"
+            placeholder="<%= strings.blockForm.blockTitlePlaceholder %>"
+            required
+          />
+          <label for="block-subtitle"
+            ><%= strings.blockForm.blockSubtitleLabel %></label
+          ><input
+            class="input"
+            type="text"
+            name="block-subtitle"
+            id="block-subtitle"
+            placeholder="<%= strings.blockForm.blockSubtitlePlaceholder %>"
+          />
+          <label for="block-email" style="display: none"
+            ><%= strings.blockForm.blockEmailLabel %> - Comming soon</label
+          ><input
+            style="display: none"
+            class="input"
+            type="email"
+            name="block-email"
+            id="block-email"
+            placeholder="<%= strings.blockForm.blockEmailPlaceholder %>"
+            disabled
+          />
+          <label for="block-logo"><%= strings.blockForm.blockLogoLabel %></label
+          ><input
+            class="input"
+            type="url"
+            name="block-logo"
+            id="block-logo"
+            placeholder="<%= strings.blockForm.blockLogoPlaceholder %>"
+            pattern="https://.*"
+            size="30"
+          />
+          <label for="block-custom-css"
+            ><%= strings.blockForm.blockCssLabel %></label
+          >
+          <textarea
+            name="block-custom-css"
+            id="block-custom-css"
+            cols="30"
+            rows="10"
+            class="input"
+          ></textarea>
+          <button class="btn btn--primary" type="submit">
+            <%= strings.blockForm.blockSubmit %>
+          </button>
+        </section>
+      </form>
+      <section class="preview show">
+        <button class="preview-toggle preview-toggle_show">🔎</button>
+        <button class="preview-toggle preview-toggle_hide">✘</button>
+        <div class="preview-display">
+          <iframe
+            src="/b?t=Sample&s=This is a sample blockpage"
+            sandbox
+          ></iframe>
+        </div>
+      </section>
+    </div>
+    <section class="link-display">
+      <div class="link">https://sample.com/link</div>
+      <button class="copy-button btn">
+        <span class="copy-text-copy"
+          ><%= strings.linkDisplay.linkCopyButton %></span
+        >
+        <span class="copy-text-copied"
+          ><%= strings.linkDisplay.linkCopiedButton %></span
+        >
+      </button>
+    </section>
+    <div class="info-links"></div>
+    <footer class="site-footer">
+      <div class="disclaimer"><%= strings.footer.disclaimer %></div>
+      <div class="language-selector">
+        <label for="language"><%= strings.footer.language %></label
+        ><select name="language" id="language" class="input"></select>
+      </div>
+    </footer>
+  </body>
+</html>

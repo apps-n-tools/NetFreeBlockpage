@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= title %></title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles/blockpage.css" />
+    <% if (css){ %>
+    <style>
+      <%= css  %>;
+    </style>
+    <% } %>
+  </head>
+  <body style="direction: <%= direction %>">
+    <section class="content-container">
+      <div class="content">
+        <% if (logo){ %>
+        <img src="<%= logo %>" alt="logo" class="logo" />
+        <% } %>
+        <div class="titles">
+          <h1 class="title"><%= title %></h1>
+          <% if (subTitle) { %>
+          <h2 class="sub-title"><%= subTitle %></h2>
+          <% } %>
+        </div>
+      </div>
+    </section>
+  </body>
+</html>

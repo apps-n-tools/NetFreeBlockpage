@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title translate>{{page.title}}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="script.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <h1 class="title" translate>{{page.header}}</h1>
+    </header>
+    <form action="/api/get-url" method="get" class="block-form">
+      <section class="form-inputs">
+        <label for="block-title" translate
+          >{{block-form.block-title.label}}</label
+        ><input
+          translate
+          class="input"
+          type="text"
+          name="block-title"
+          id="block-title"
+          placeholder="{{block-form.block-title.placeholder}}"
+          required
+        />
+        <label for="block-subtitle" translate=""
+          >{{block-form.block-subtitle.label}}</label
+        ><input
+          class="input"
+          type="text"
+          name="block-subtitle"
+          id="block-subtitle"
+          placeholder="{{block-form.block-subtitle.placeholder}}"
+          translate
+        />
+        <label for="block-email" translate
+          >{{block-form.block-email.label}}</label
+        ><input
+          class="input"
+          type="email"
+          name="block-email"
+          id="block-email"
+          placeholder="{{block-form.block-email.placeholder}}"
+          translate
+        />
+        <label for="block-custom-css" translate
+          >{{block-form.block-css.label}}</label
+        >
+        <textarea
+          name="block-custom-css"
+          id="block-custom-css"
+          cols="30"
+          rows="10"
+          class="input"
+        ></textarea>
+        <button class="btn btn--primary" type="submit" translate>
+          {{block-form.block-submit}}
+        </button>
+      </section>
+    </form>
+    <section class="link-display">
+      <div class="link">https://sample.com/link</div>
+      <button class="copy-button btn" translate>
+        {{link-display.copy-button}}
+      </button>
+    </section>
+    <div class="info-links"></div>
+    <footer>
+      <div class="disclaimer" translate>{{footer.disclaimer}}</div>
+      <div class="language-selector">
+        <label for="language" translate>{{footer.language}}</label
+        ><select name="language" id="language" class="input"></select>
+      </div>
+    </footer>
+  </body>
+</html>
