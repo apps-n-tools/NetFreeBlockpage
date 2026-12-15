@@ -5,7 +5,9 @@ import { decideDisplay } from './guard.js';
 import { renderBlockPage, renderNotice } from './render.js';
 
 const CSP = [
-  "default-src 'none'",
+  // 'self' rather than 'none': NetFree appends its own hosts to default-src,
+  // and 'none' combined with other sources is invalid.
+  "default-src 'self'",
   "style-src 'unsafe-inline' https://fonts.googleapis.com",
   'font-src https://fonts.gstatic.com',
   'img-src https: data:',

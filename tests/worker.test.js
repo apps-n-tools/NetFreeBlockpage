@@ -16,7 +16,7 @@ test('renders custom content for NetFree with no scripts', async () => {
   const d = await encodeSettings(sanitize({ s: 'dark', t: 'Custom title', k: 'it@example.com' }));
   const { res, body } = await get(`/b?d=${d}`, NETFREE);
   assert.equal(res.status, 200);
-  assert.match(res.headers.get('content-security-policy'), /default-src 'none'/);
+  assert.match(res.headers.get('content-security-policy'), /default-src 'self'/);
   assert.doesNotMatch(res.headers.get('content-security-policy'), /script-src/);
   assert.match(body, /<body class="style-dark">/);
   assert.match(body, /Custom title/);
