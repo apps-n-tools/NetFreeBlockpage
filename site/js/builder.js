@@ -1,0 +1,195 @@
+import { PRESETS, STYLE_IDS, DEFAULT_STYLE, DEFAULT_TEXT } from './presets.js';
+import { sanitize, encodeSettings, netfreeSettingValue, LIMITS } from './settings.js';
+import { LANGS, pickLang, t, applyStrings } from './i18n.js';
+import { BLOCKPAGE_URL, BLOCKPAGE_HOST } from './config.js';
+
+const $ = (id) => document.getElementById(id);
+const form = $('form');
+
+function readSavedLang() {
+  try {
+    return localStorage.getItem('lang');
+  } catch {
+    return null;
+  }
+}
+
+const state = {
+  lang: pickLang(readSavedLang(), navigator.language),
+  style: DEFAULT_STYLE,
+  colorsTouched: false,
+  updateSeq: 0,
+  updateTimer: 0
+};
+
+function renderStyleCards() {
+  const box = $('styles');
+  box.textContent = '';
+  for (const id of STYLE_IDS) {
+    const card = document.createElement('label');
+    card.className = `style-card style-card--${id}`;
+
+    const input = document.createElement('input');
+    input.type = 'radio';
+    input.name = 'style';
+    input.value = id;
+    input.checked = id === state.style;
+
+    const thumb = document.createElement('span');
+    thumb.className = 'thumb';
+    const { bg, fg, ac } = PRESETS[id].colors;
+    thumb.style.setProperty('--bg', bg);
+    thumb.style.setProperty('--fg', fg);
+    thumb.style.setProperty('--ac', ac);
+    for (const part of ['thumb-bar', 'thumb-title', 'thumb-line']) {
+      const el = document.createElement('span');
+      el.className = part;
+      thumb.append(el);
+    }
+
+    const name = document.createElement('span');
+    name.dataset.i18n = `style.${id}`;
+
+    card.append(input, thumb, name);
+    box.append(card);
+  }
+}
+
+function setColorInputs(colors) {
+  $('color-bg').value = colors.bg;
+  $('color-fg').value = colors.fg;
+  $('color-ac').value = colors.ac;
+}
+
+function updatePlaceholders() {
+  const dir = form.elements.dir.value;
+  for (const id of ['title', 'msg', 'contact']) $(id).dir = dir;
+  $('title').placeholder = DEFAULT_TEXT[dir].title;
+  $('msg').placeholder = DEFAULT_TEXT[dir].msg;
+}
+
+// Collects the form into the wire format (short keys) for sanitize().
+function readForm() {
+  return {
+    s: state.style,
+    d: form.elements.dir.value,
+    t: $('title').value.trim() || undefined,
+    m: $('msg').value.trim() || undefined,
+    l: $('logo').value.trim(),
+    c: { bg: $('color-bg').value, fg: $('color-fg').value, ac: $('color-ac').value },
+    k: $('contact').value.trim(),
+    x: $('css').value
+  };
+}
+
+function setError(id, key) {
+  const el = $(`${id}-error`);
+  el.textContent = key ? t(state.lang, key) : '';
+  el.hidden = !key;
+}
+
+function showErrors(raw, settings) {
+  setError('title', raw.t && raw.t.length > LIMITS.title ? 'errTitle' : null);
+  setError('msg', raw.m && raw.m.length > LIMITS.msg ? 'errMsg' : null);
+  setError('contact', raw.k.length > LIMITS.contact ? 'errContact' : null);
+  setError('logo', raw.l && !settings.logo ? 'errLogo' : null);
+  setError('css', raw.x.length > LIMITS.css ? 'errCss' : null);
+}
+
+async function update() {
+  const seq = ++state.updateSeq;
+  const raw = readForm();
+  const settings = sanitize(raw);
+  showErrors(raw, settings);
+
+  const payload = await encodeSettings(settings);
+  if (seq !== state.updateSeq) return; // a newer update already ran
+
+  const url = `${BLOCKPAGE_URL}?d=${payload}`;
+  const value = netfreeSettingValue(url);
+  $('value').value = value;
+  $('value-length').textContent = t(state.lang, 'linkLength', { n: value.length });
+  const preview = $('preview');
+  if (preview.src !== url) preview.src = url;
+}
+
+function scheduleUpdate(delay = 300) {
+  clearTimeout(state.updateTimer);
+  state.updateTimer = setTimeout(update, delay);
+}
+
+function setLang(lang) {
+  state.lang = lang;
+  try {
+    localStorage.setItem('lang', lang);
+  } catch {
+    // storage unavailable; the choice just won't be remembered
+  }
+  document.documentElement.lang = lang;
+  document.documentElement.dir = LANGS[lang].dir;
+  $('lang').value = lang;
+  applyStrings(document, lang);
+  scheduleUpdate(0);
+}
+
+async function copyFrom(button) {
+  const input = $(button.dataset.target);
+  try {
+    await navigator.clipboard.writeText(input.value);
+  } catch {
+    input.select();
+    document.execCommand('copy');
+  }
+  const label = button.querySelector('span');
+  label.dataset.i18n = 'copied';
+  label.textContent = t(state.lang, 'copied');
+  clearTimeout(button.copiedTimer);
+  button.copiedTimer = setTimeout(() => {
+    label.dataset.i18n = 'copy';
+    label.textContent = t(state.lang, 'copy');
+  }, 2000);
+}
+
+function fitPreview() {
+  const frame = $('preview-frame');
+  const scale = () => frame.style.setProperty('--preview-scale', String(frame.clientWidth / 1280));
+  new ResizeObserver(scale).observe(frame);
+  scale();
+}
+
+function init() {
+  renderStyleCards();
+  fitPreview();
+  form.elements.dir.value = LANGS[state.lang].dir;
+  setColorInputs(PRESETS[state.style].colors);
+  updatePlaceholders();
+  $('host').value = BLOCKPAGE_HOST;
+
+  $('styles').addEventListener('change', (e) => {
+    state.style = e.target.value;
+    if (!state.colorsTouched) setColorInputs(PRESETS[state.style].colors);
+    scheduleUpdate(0);
+  });
+  for (const id of ['color-bg', 'color-fg', 'color-ac']) {
+    $(id).addEventListener('input', () => (state.colorsTouched = true));
+  }
+  $('colors-reset').addEventListener('click', () => {
+    state.colorsTouched = false;
+    setColorInputs(PRESETS[state.style].colors);
+    scheduleUpdate(0);
+  });
+  form.addEventListener('input', () => scheduleUpdate());
+  form.addEventListener('change', (e) => {
+    if (e.target.name === 'dir') updatePlaceholders();
+  });
+  form.addEventListener('submit', (e) => e.preventDefault());
+  $('lang').addEventListener('change', (e) => setLang(e.target.value));
+  for (const button of document.querySelectorAll('.copy')) {
+    button.addEventListener('click', () => copyFrom(button));
+  }
+  for (const id of ['value', 'host']) $(id).addEventListener('focus', (e) => e.target.select());
+
+  setLang(state.lang);
+}
+
+init();

@@ -1,0 +1,14 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  // Renders the block pages. The builder itself is on GitHub Pages.
+  "name": "netfree-blockpage",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  "vars": {
+    // Builder address: its origin may show content in the preview iframe,
+    // and the Worker root and the outside-NetFree notice link to it.
+    "BUILDER_URL": "https://apps-n-tools.github.io/NetFreeBlockpage/"
+  }
+}

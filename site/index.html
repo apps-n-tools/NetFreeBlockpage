@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title data-i18n="pageTitle">דף חסימה מותאם אישית לנטפרי</title>
+    <link rel="icon" href="favicon.ico" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&display=swap" />
+    <link rel="stylesheet" href="css/builder.css" />
+    <script type="module" src="js/builder.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div>
+        <h1 data-i18n="pageTitle"></h1>
+        <p class="intro" data-i18n="intro"></p>
+      </div>
+      <label class="lang-select">
+        <span data-i18n="language"></span>
+        <select id="lang">
+          <option value="he">עברית</option>
+          <option value="en">English</option>
+        </select>
+      </label>
+    </header>
+
+    <main class="layout">
+      <form id="form" class="panel" novalidate>
+        <fieldset>
+          <legend data-i18n="styleHeading"></legend>
+          <div id="styles" class="styles"></div>
+        </fieldset>
+
+        <fieldset>
+          <legend data-i18n="contentHeading"></legend>
+          <label class="field">
+            <span data-i18n="titleLabel"></span>
+            <input id="title" type="text" maxlength="80" autocomplete="off" />
+          </label>
+          <p id="title-error" class="error" hidden></p>
+
+          <label class="field">
+            <span data-i18n="msgLabel"></span>
+            <textarea id="msg" rows="3" maxlength="300"></textarea>
+          </label>
+          <p id="msg-error" class="error" hidden></p>
+
+          <label class="field">
+            <span data-i18n="contactLabel"></span>
+            <input id="contact" type="text" maxlength="120" data-i18n-placeholder="contactPlaceholder" autocomplete="off" />
+            <small class="help" data-i18n="contactHelp"></small>
+          </label>
+          <p id="contact-error" class="error" hidden></p>
+
+          <label class="field">
+            <span data-i18n="logoLabel"></span>
+            <input id="logo" type="url" dir="ltr" placeholder="https://example.com/logo.png" autocomplete="off" />
+            <small class="help" data-i18n="logoHelp"></small>
+          </label>
+          <p id="logo-error" class="error" hidden></p>
+
+          <div class="field">
+            <span data-i18n="dirLabel"></span>
+            <div class="radios">
+              <label class="inline"><input type="radio" name="dir" value="rtl" checked /><span data-i18n="dirRtl"></span></label>
+              <label class="inline"><input type="radio" name="dir" value="ltr" /><span data-i18n="dirLtr"></span></label>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend data-i18n="colorsHeading"></legend>
+          <div class="colors">
+            <label class="color"><input id="color-bg" type="color" /><span data-i18n="colorBg"></span></label>
+            <label class="color"><input id="color-fg" type="color" /><span data-i18n="colorFg"></span></label>
+            <label class="color"><input id="color-ac" type="color" /><span data-i18n="colorAc"></span></label>
+          </div>
+          <button id="colors-reset" type="button" class="btn btn-link" data-i18n="colorsReset"></button>
+        </fieldset>
+
+        <details>
+          <summary data-i18n="advancedHeading"></summary>
+          <p class="help" data-i18n="cssHelp"></p>
+          <textarea id="css" rows="8" dir="ltr" spellcheck="false" placeholder=".title { letter-spacing: 1px; }"></textarea>
+          <p id="css-error" class="error" hidden></p>
+        </details>
+      </form>
+
+      <aside class="panel output">
+        <h2 data-i18n="previewHeading"></h2>
+        <div id="preview-frame" class="preview-frame">
+          <!-- Rendered at desktop size and scaled down to fit. -->
+          <div id="preview-stage" class="preview-stage">
+            <!-- Same restrictions NetFree applies: sandbox with no permissions. -->
+            <iframe id="preview" title="preview" sandbox></iframe>
+            <img class="preview-netfree-logo" src="https://netfree.link/img/logo/netfree_logo.svg" alt="" />
+          </div>
+        </div>
+
+        <h2 data-i18n="linkHeading"></h2>
+        <ol class="steps">
+          <li>
+            <span data-i18n="step1"></span>
+            <div class="copy-row">
+              <input id="value" type="text" readonly dir="ltr" />
+              <button type="button" class="btn btn-primary copy" data-target="value"><span data-i18n="copy"></span></button>
+            </div>
+            <p id="value-length" class="help"></p>
+          </li>
+          <li><span data-i18n="step2"></span></li>
+          <li>
+            <span data-i18n="step3"></span>
+            <div class="copy-row">
+              <input id="host" type="text" readonly dir="ltr" />
+              <button type="button" class="btn copy" data-target="host"><span data-i18n="copy"></span></button>
+            </div>
+          </li>
+        </ol>
+        <p class="help">
+          <a href="https://netfree.link/wiki/Custom_blocking_page" target="_blank" rel="noopener" data-i18n="wikiLink"></a>
+        </p>
+      </aside>
+    </main>
+
+    <footer class="site-footer">
+      <p data-i18n="disclaimer"></p>
+    </footer>
+  </body>
+</html>
