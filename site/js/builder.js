@@ -12,6 +12,7 @@ import { LANGS, pickLang, t, applyStrings } from './i18n.js';
 import { BLOCKPAGE_URL, BLOCKPAGE_HOST } from './config.js';
 import { initAnalytics, track } from './analytics.js';
 import { CSS_TARGETS, findRule, appendRule } from './css-helper.js';
+import { cssFor, declarationsFor } from './style-css.js';
 
 const $ = (id) => document.getElementById(id);
 const form = $('form');
@@ -163,6 +164,7 @@ async function copyFrom(button) {
 // Fills the form from existing settings (output of sanitize()).
 function loadSettings(s) {
   state.style = s.style;
+  showStyleCss();
   for (const input of form.elements.style) input.checked = input.value === s.style;
   form.elements.dir.value = s.dir;
   updatePlaceholders();
@@ -227,6 +229,10 @@ function markExistingTargets() {
   }
 }
 
+function showStyleCss() {
+  $('style-css').textContent = cssFor(state.style);
+}
+
 function selectInTextarea(textarea, start, end) {
   textarea.focus();
   textarea.setSelectionRange(start, end);
@@ -243,8 +249,9 @@ function onCssTarget(selector) {
     selectInTextarea(textarea, existing.start, existing.end);
     return;
   }
-  const { example } = CSS_TARGETS.find((target) => target.selector === selector);
-  const next = appendRule(textarea.value, selector, example);
+  const target = CSS_TARGETS.find((item) => item.selector === selector);
+  const declarations = declarationsFor(state.style, selector);
+  const next = appendRule(textarea.value, selector, declarations.length ? declarations : [target.example]);
   textarea.value = next.css;
   selectInTextarea(textarea, next.start, next.end);
   markExistingTargets();
@@ -263,6 +270,7 @@ function init() {
   initAnalytics();
   renderStyleCards();
   renderCssTargets();
+  showStyleCss();
   fitPreview();
   form.elements.dir.value = LANGS[state.lang].dir;
   setColorInputs(PRESETS[state.style].colors);
@@ -271,6 +279,7 @@ function init() {
 
   $('styles').addEventListener('change', (e) => {
     state.style = e.target.value;
+    showStyleCss();
     track('select_style', { style: state.style });
     if (!state.colorsTouched) setColorInputs(PRESETS[state.style].colors);
     scheduleUpdate(0);

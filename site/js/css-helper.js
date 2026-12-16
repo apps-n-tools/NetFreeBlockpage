@@ -1,15 +1,16 @@
 // Custom CSS helper: the block page elements users can style, and the logic
 // for adding a rule or finding an existing one in the CSS text.
 
-// Selectors match the markup in worker/render.js.
+// Selectors match the markup in worker/render.js. `example` is used when the
+// chosen style has no declarations for the element.
 export const CSS_TARGETS = [
-  { selector: 'body', example: 'background: #ffffff;' },
-  { selector: '.content', example: 'gap: 1.5rem;' },
-  { selector: '.logo', example: 'max-height: 140px;' },
-  { selector: '.title', example: 'font-size: 3.5rem;' },
-  { selector: '.msg', example: 'font-size: 1.25rem;' },
-  { selector: '.contact', example: 'border-radius: 8px;' },
-  { selector: '.bar', example: 'height: 80px;' }
+  { selector: 'body', example: 'background: #ffffff' },
+  { selector: '.content', example: 'gap: 1.5rem' },
+  { selector: '.logo', example: 'max-height: 140px' },
+  { selector: '.title', example: 'font-size: 3.5rem' },
+  { selector: '.msg', example: 'font-size: 1.25rem' },
+  { selector: '.contact', example: 'border-radius: 8px' },
+  { selector: '.bar', example: 'height: 80px' }
 ];
 
 function escapeRegExp(s) {
@@ -29,12 +30,13 @@ export function findRule(css, selector) {
   return null;
 }
 
-// Appends "selector {\n  example\n}" and returns the new text plus the
-// range of the example declaration, so it can be selected for editing.
-export function appendRule(css, selector, example) {
+// Appends "selector {\n  decl;\n  decl;\n}" and returns the new text plus the
+// range of the declarations, so they can be selected for editing.
+export function appendRule(css, selector, declarations) {
   const prefix = css.trim() ? css.replace(/\s*$/, '') + '\n\n' : '';
   const head = `${selector} {\n  `;
-  const text = `${prefix}${head}${example}\n}\n`;
+  const body = declarations.map((d) => `${d};`).join('\n  ');
+  const text = `${prefix}${head}${body}\n}\n`;
   const start = prefix.length + head.length;
-  return { css: text, start, end: start + example.length };
+  return { css: text, start, end: start + body.length };
 }

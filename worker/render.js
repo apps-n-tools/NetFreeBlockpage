@@ -1,6 +1,6 @@
 // Builds the block page HTML on the server. NetFree shows the page in a
 // sandboxed iframe without scripts, so the output contains no JavaScript.
-import { BLOCKPAGE_CSS } from './blockpage-css.js';
+import { blockpageCss, NOTICE_PAGE_CSS } from './blockpage-css.js';
 
 const FONT_URL = 'https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&display=swap';
 
@@ -17,7 +17,7 @@ function escapeCss(css) {
   return css.replace(/</g, '\\3c ');
 }
 
-function shell({ lang, dir, title, bodyClass, style, body }) {
+function shell({ lang, dir, title, bodyClass, baseCss, style, body }) {
   return `<!DOCTYPE html>
 <html lang="${lang}" dir="${dir}">
 <head>
@@ -26,7 +26,8 @@ function shell({ lang, dir, title, bodyClass, style, body }) {
 <meta name="robots" content="noindex">
 <title>${escapeHtml(title)}</title>
 <link rel="stylesheet" href="${FONT_URL}">
-<style>${BLOCKPAGE_CSS}${style}</style>
+<style>${baseCss}
+${style}</style>
 </head>
 <body class="${bodyClass}">
 ${body}
@@ -48,6 +49,7 @@ export function renderBlockPage(s) {
     dir: s.dir,
     title: s.title,
     bodyClass: `style-${s.style}`,
+    baseCss: blockpageCss(s.style),
     style: vars + (s.css ? '\n' + escapeCss(s.css) : ''),
     body: `<main class="page"><div class="bar"></div><div class="content">\n${parts.join('\n')}\n</div></main>`
   });
@@ -62,6 +64,7 @@ export function renderNotice(builderUrl) {
     dir: 'rtl',
     title: 'דף חסימה · Block page',
     bodyClass: '',
+    baseCss: NOTICE_PAGE_CSS,
     style: '',
     body: `<section class="notice">
 <p lang="he">זהו דף חסימה מותאם אישית של נטפרי, והוא מוצג רק בתוך נטפרי.</p>

@@ -21,14 +21,14 @@ test('findRule sees rules after comments', () => {
   assert.equal(css.slice(findRule(css, '.title').start).startsWith('.title{'), true);
 });
 
-test('appendRule adds a rule and returns the example range', () => {
-  const first = appendRule('', '.title', 'font-size: 3rem;');
+test('appendRule adds a rule and returns the declarations range', () => {
+  const first = appendRule('', '.title', ['font-size: 3rem']);
   assert.equal(first.css, '.title {\n  font-size: 3rem;\n}\n');
   assert.equal(first.css.slice(first.start, first.end), 'font-size: 3rem;');
 
-  const second = appendRule('body{margin:0}  \n', '.msg', 'color: red;');
-  assert.equal(second.css, 'body{margin:0}\n\n.msg {\n  color: red;\n}\n');
-  assert.equal(second.css.slice(second.start, second.end), 'color: red;');
+  const second = appendRule('body{margin:0}  \n', '.msg', ['color: red', 'margin: 0']);
+  assert.equal(second.css, 'body{margin:0}\n\n.msg {\n  color: red;\n  margin: 0;\n}\n');
+  assert.equal(second.css.slice(second.start, second.end), 'color: red;\n  margin: 0;');
 });
 
 test('every target selector exists in the block page markup', () => {
