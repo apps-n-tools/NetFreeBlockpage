@@ -1,6 +1,17 @@
-// Builds the block page HTML on the server. NetFree shows the page in a
-// sandboxed iframe without scripts, so the output contains no JavaScript.
-import { blockpageCss, NOTICE_PAGE_CSS } from './blockpage-css.js';
+// Builds the block page HTML. Shared: the Worker serves it to NetFree, and
+// the builder renders the preview with it (iframe srcdoc), so both match.
+// NetFree shows the page in a sandboxed iframe without scripts, so the
+// output contains no JavaScript.
+import { cssFor, formatRules, NOTICE_CSS } from './style-css.js';
+
+// CSS is inlined so a view costs a single request. Built-in styles go in a
+// cascade layer: unlayered custom CSS always wins over them, regardless of
+// selector specificity.
+export function blockpageCss(style) {
+  return `@layer base {\n${cssFor(style)}\n}`;
+}
+
+const NOTICE_PAGE_CSS = `@layer base {\n${cssFor('clean')}\n\n${formatRules(NOTICE_CSS)}\n}`;
 
 const FONT_URL = 'https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&display=swap';
 

@@ -4,15 +4,17 @@ import {
   encodeSettings,
   netfreeSettingValue,
   isImgbbPageLink,
+  extractImageUrl,
   extractPayload,
   tryDecodeSettings,
   LIMITS
 } from './settings.js';
 import { LANGS, pickLang, t, applyStrings } from './i18n.js';
-import { BLOCKPAGE_URL, BLOCKPAGE_HOST } from './config.js';
+import { BLOCKPAGE_URL, BLOCKPAGE_ORIGIN, NETFREE_SETTINGS_URL, NETFREE_OPEN_URL } from './config.js';
 import { initAnalytics, track } from './analytics.js';
 import { CSS_TARGETS, findRule, appendRule } from './css-helper.js';
 import { cssFor, declarationsFor } from './style-css.js';
+import { renderBlockPage } from './render.js';
 
 const $ = (id) => document.getElementById(id);
 const form = $('form');
@@ -30,7 +32,8 @@ const state = {
   style: DEFAULT_STYLE,
   colorsTouched: false,
   updateSeq: 0,
-  updateTimer: 0
+  updateTimer: 0,
+  previewHtml: ''
 };
 
 function renderStyleCards() {
@@ -86,7 +89,7 @@ function readForm() {
     d: form.elements.dir.value,
     t: $('title').value.trim() || undefined,
     m: $('msg').value.trim() || undefined,
-    l: $('logo').value.trim(),
+    l: extractImageUrl($('logo').value),
     c: { bg: $('color-bg').value, fg: $('color-fg').value, ac: $('color-ac').value },
     k: $('contact').value.trim(),
     x: $('css').value
@@ -107,11 +110,21 @@ function showErrors(raw, settings) {
   setError('css', raw.x.length > LIMITS.css ? 'errCss' : null);
 }
 
+// The preview is rendered right here with the Worker's own renderer, so
+// edits show instantly and don't call the Worker on every change.
+function renderPreview(settings) {
+  const html = renderBlockPage(settings);
+  if (html === state.previewHtml) return;
+  state.previewHtml = html;
+  $('preview').srcdoc = html;
+}
+
 async function update() {
   const seq = ++state.updateSeq;
   const raw = readForm();
   const settings = sanitize(raw);
   showErrors(raw, settings);
+  renderPreview(settings);
 
   const payload = await encodeSettings(settings);
   if (seq !== state.updateSeq) return; // a newer update already ran
@@ -120,11 +133,9 @@ async function update() {
   const value = netfreeSettingValue(url);
   $('value').value = value;
   $('value-length').textContent = t(state.lang, 'linkLength', { n: value.length });
-  const preview = $('preview');
-  if (preview.src !== url) preview.src = url;
 }
 
-function scheduleUpdate(delay = 300) {
+function scheduleUpdate(delay = 150) {
   clearTimeout(state.updateTimer);
   state.updateTimer = setTimeout(update, delay);
 }
@@ -275,7 +286,9 @@ function init() {
   form.elements.dir.value = LANGS[state.lang].dir;
   setColorInputs(PRESETS[state.style].colors);
   updatePlaceholders();
-  $('host').value = BLOCKPAGE_HOST;
+  $('host').value = BLOCKPAGE_ORIGIN;
+  $('settings-link').href = NETFREE_SETTINGS_URL;
+  $('settings-url-link').href = NETFREE_OPEN_URL;
 
   $('styles').addEventListener('change', (e) => {
     state.style = e.target.value;
@@ -315,6 +328,12 @@ function init() {
     if (button) onCssTarget(button.dataset.selector);
   });
   $('css').addEventListener('input', markExistingTargets);
+  // An embed code pasted into the logo field is replaced by its image link.
+  $('logo').addEventListener('input', (e) => {
+    if (!/[[<]/.test(e.target.value)) return;
+    const url = extractImageUrl(e.target.value);
+    if (url !== e.target.value.trim()) e.target.value = url;
+  });
   $('import-text').addEventListener('paste', () => setTimeout(importFromBox, 0));
   $('import-text').addEventListener('keydown', (e) => {
     if (e.key === 'Enter') {

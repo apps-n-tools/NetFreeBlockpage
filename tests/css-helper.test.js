@@ -32,7 +32,7 @@ test('appendRule adds a rule and returns the declarations range', () => {
 });
 
 test('every target selector exists in the block page markup', () => {
-  const render = readFileSync(new URL('../worker/render.js', import.meta.url), 'utf8');
+  const render = readFileSync(new URL('../site/js/render.js', import.meta.url), 'utf8');
   for (const { selector } of CSS_TARGETS) {
     if (selector === 'body') continue;
     assert.ok(render.includes(`class="${selector.slice(1)}"`), selector);

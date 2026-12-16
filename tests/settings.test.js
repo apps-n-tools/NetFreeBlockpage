@@ -9,6 +9,7 @@ import {
   decodeSettings,
   netfreeSettingValue,
   isImgbbPageLink,
+  extractImageUrl,
   extractPayload,
   tryDecodeSettings
 } from '../site/js/settings.js';
@@ -168,4 +169,15 @@ test('tryDecodeSettings returns null for bad payloads and settings for good ones
   assert.equal(await tryDecodeSettings(await encodeWire({ v: 2 })), null);
   const s = sanitize({ s: 'card', t: 'x' });
   assert.deepEqual(await tryDecodeSettings(await encodeSettings(s)), s);
+});
+
+test('extractImageUrl pulls the image out of imgbb embed codes', () => {
+  const img = 'https://i.ibb.co/XrkWPTkd/2026-02-11-174347.jpg';
+  assert.equal(extractImageUrl(`[url=https://imgbb.com/][img]${img}[/img][/url]`), img);
+  assert.equal(extractImageUrl(`[url=https://ibb.co/abc][img]${img}[/img][/url]\n`), img);
+  assert.equal(extractImageUrl(`[img]${img}[/img]`), img);
+  assert.equal(extractImageUrl(`<a href="https://ibb.co/abc"><img src="${img}" alt="x" border="0"></a>`), img);
+  assert.equal(extractImageUrl(`  ${img}  `), img);
+  assert.equal(extractImageUrl('https://ibb.co/abc'), 'https://ibb.co/abc');
+  assert.equal(extractImageUrl(''), '');
 });

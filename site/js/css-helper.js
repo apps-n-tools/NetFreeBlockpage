@@ -1,7 +1,7 @@
 // Custom CSS helper: the block page elements users can style, and the logic
 // for adding a rule or finding an existing one in the CSS text.
 
-// Selectors match the markup in worker/render.js. `example` is used when the
+// Selectors match the markup in render.js. `example` is used when the
 // chosen style has no declarations for the element.
 export const CSS_TARGETS = [
   { selector: 'body', example: 'background: #ffffff' },

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import worker from '../worker/index.js';
-import { renderBlockPage, escapeHtml } from '../worker/render.js';
+import { renderBlockPage, escapeHtml } from '../site/js/render.js';
 import { sanitize, encodeSettings } from '../site/js/settings.js';
 
 const ENV = { BUILDER_URL: 'https://user.github.io/NetFreeBlockpage/' };

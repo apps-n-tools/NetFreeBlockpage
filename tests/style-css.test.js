@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { cssFor, declarationsFor } from '../site/js/style-css.js';
 import { STYLE_IDS } from '../site/js/presets.js';
-import { renderBlockPage, renderNotice } from '../worker/render.js';
+import { renderBlockPage, renderNotice } from '../site/js/render.js';
 import { sanitize } from '../site/js/settings.js';
 
 test('cssFor includes base rules and only the chosen style', () => {

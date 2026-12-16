@@ -14,4 +14,8 @@ export const GTM_ID = isLocal ? '' : GTM_CONTAINER;
 
 export const BLOCKPAGE_ORIGIN = isLocal ? LOCAL_WORKER : PRODUCTION_WORKER;
 export const BLOCKPAGE_URL = `${BLOCKPAGE_ORIGIN}/b`;
-export const BLOCKPAGE_HOST = new URL(BLOCKPAGE_ORIGIN).host;
+
+// NetFree's personal filter settings page. `?url=` pre-fills the address to
+// open, which must be the full https:// origin.
+export const NETFREE_SETTINGS_URL = 'https://netfree.link/app/#/user/filter-settings';
+export const NETFREE_OPEN_URL = `${NETFREE_SETTINGS_URL}?url=${BLOCKPAGE_ORIGIN}`;

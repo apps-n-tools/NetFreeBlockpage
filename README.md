@@ -13,16 +13,19 @@ when it arrives:
 
 | Part | Where | What it does |
 |------|-------|--------------|
-| `site/` | GitHub Pages | The builder: form, styles, live preview (same sandbox as NetFree), copyable value |
-| `worker/` | Cloudflare Worker (free plan) | Renders `/b?d=<settings>` to plain HTML + CSS |
+| `site/` | GitHub Pages | The builder: form, styles, live preview (rendered in the page, same sandbox as NetFree), copyable value |
+| `worker/` | Cloudflare Worker (free plan) | Serves `/b?d=<settings>` as plain HTML + CSS |
 | `site/js/settings.js` | shared | Validates settings and packs them into the compressed `d=` parameter |
+| `site/js/render.js` | shared | Builds the block page HTML: the Worker serves it, the builder previews it |
 
 The Worker only shows the custom content when the request is an iframe embedded
-by `netfree.link` or by the builder's preview. Opened anywhere else, it shows a
-short notice instead.
+by `netfree.link` or by a page on the builder's origin. Opened anywhere else, it
+shows a short notice instead.
 
-Users must also open the Worker's domain in their NetFree personal filter
-settings (NetFree only displays pages that are open). The builder explains this.
+Users must also open the Worker's address in their NetFree personal filter
+settings, in full with https:// (NetFree only displays pages that are open).
+The builder explains this and links to the settings page with the address
+already filled in.
 
 ## Develop
 

@@ -161,6 +161,19 @@ export function extractPayload(input) {
   return d && /^[A-Za-z0-9_-]+$/.test(d) ? d : null;
 }
 
+// Pulls the image address out of an embed code, so users can paste what
+// imgbb (and similar hosts) offer instead of hunting for the direct link:
+// BBCode `[url=…][img]https://…[/img][/url]` or HTML `<img src="https://…">`.
+// Anything else is returned trimmed, unchanged.
+export function extractImageUrl(value) {
+  const text = String(value ?? '').trim();
+  const bbcode = text.match(/\[img(?:=[^\]]*)?\]\s*([^[\s]+)\s*\[\/img\]/i);
+  if (bbcode) return bbcode[1];
+  const html = text.match(/<img\b[^>]*?\bsrc\s*=\s*(["']?)([^"'\s>]+)\1/i);
+  if (html) return html[2];
+  return text;
+}
+
 // imgbb shows an image page at ibb.co/<id>; the image itself is on i.ibb.co.
 export function isImgbbPageLink(value) {
   try {

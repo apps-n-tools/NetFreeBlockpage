@@ -2,7 +2,7 @@
 // stored in the link (?d=...). Stateless; no storage bindings.
 import { decodeSettings } from '../site/js/settings.js';
 import { decideDisplay, isNetFreeOrigin } from './guard.js';
-import { renderBlockPage, renderNotice } from './render.js';
+import { renderBlockPage, renderNotice } from '../site/js/render.js';
 import { buildViewEvent, isAnalyticsEnabled, sendEvent } from './analytics.js';
 
 const CSP = [
